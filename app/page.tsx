@@ -1,36 +1,36 @@
-import EventCard from "@/components/EventCard";
-import ExploreBtn from "@/components/ExploreBtn"
-import { IEvent } from "@/database/event.model";
-import { cacheLife } from "next/cache";
+import { Suspense } from "react";
+import Link from "next/link";
+import EventGrid from "@/components/EventGrid";
+import ExploreBtn from "@/components/ExploreBtn";
+import { getAllEvents } from "@/lib/data/events";
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL;
+async function FeaturedEvents() {
+  const events = await getAllEvents(6);
 
-const page = async () => {
-  
-  const response = await fetch(`${BASE_URL}/api/events`)
-  const {events} = await response.json();
+  return <EventGrid events={events} />;
+}
+
+const page = () => {
   return (
-    <section>
-      <h1 className="text-center">The hub for every <br /> Event you cant miss</h1>
-      <p className="text-center mt-5">Hackathons , Meetups and Conferences , All in one place</p>
+    <section id="home">
+      <h1 className="text-center">The Hub for Every Dev <br /> Event You Can&apos;t Miss</h1>
+      <p className="subheading">Hackathons, Meetups and Conferences, All in One Place</p>
 
       <ExploreBtn />
 
-      <div className="mt-20 space-y-7">
-        <h3>Featured event</h3>
-        <ul className="events">
-            {events && events.length > 0 && events.map((event:IEvent) =>(
-            <li className = "list-none" key={event.title}>
-              <EventCard {...event} />
-            </li>
-
-          ))}
-        </ul>
+      <div id="events" className="mt-20 space-y-7 scroll-mt-24">
+        <div className="flex items-center justify-between gap-4">
+          <h3>Featured Events</h3>
+          <Link href="/events" className="text-primary text-sm hover:underline">
+            View all
+          </Link>
+        </div>
+        <Suspense fallback={<p className="text-light-200">Loading events...</p>}>
+          <FeaturedEvents />
+        </Suspense>
       </div>
     </section>
+  );
+};
 
-    
-  )
-}
-
-export default page
+export default page;

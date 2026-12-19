@@ -4,12 +4,15 @@ DevEvent is a full-stack developer event hub built with Next.js. It showcases de
 
 ## Features
 
-- Browse featured developer events
+- Browse featured events on the homepage and every event on `/events`
 - View event descriptions, schedules, venues, audiences, and agendas
+- Book a spot with your email (Server Action + `useActionState`, one booking per email per event)
+- Create events from `/events/create` with Cloudinary image uploads
 - Discover events with similar tags
-- Add events through a multipart API with Cloudinary image uploads
+- Partial Prerendering with Cache Components: static shell + streamed, always-fresh data
+- Custom 404 and error pages
 - Store events and bookings with MongoDB and Mongoose
-- Analyze frontend usage with PostHog
+- Analyze frontend usage with PostHog (optional)
 
 ## Tech Stack
 
@@ -40,18 +43,19 @@ npm install
 
 ### Environment Variables
 
-Create `.env.local` in the project root:
+Copy `.env.example` to `.env.local` in the project root and replace the placeholders with your values.
 
-```dotenv
-MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<database>
-NEXT_PUBLIC_BASE_URL=http://localhost:3000
-NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN=<posthog-project-token>
-CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name>
-```
-
-`MONGODB_URI` is required for database-backed routes. `NEXT_PUBLIC_BASE_URL` must point to the running Next.js application because server components fetch event APIs by URL. PostHog analytics are optional.
+`MONGODB_URI` is required for database-backed routes. PostHog analytics are optional and are skipped when `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` is empty.
 
 Cloudinary must be configured through `CLOUDINARY_URL` or separate `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` environment variables.
+
+### Seed Sample Events (optional)
+
+```bash
+npm run seed
+```
+
+Adds 9 sample events to your database. It is safe to re-run because events are upserted by slug.
 
 ### Run the App
 
@@ -69,6 +73,16 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Create a production build |
 | `npm run start` | Start the production server |
 | `npm run lint` | Run ESLint |
+| `npm run seed` | Insert sample events into MongoDB |
+
+## Pages
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Hero and the latest featured events |
+| `/events` | All events |
+| `/events/create` | Form to create a new event |
+| `/events/[slug]` | Event details, booking form, and similar events |
 
 ## API Routes
 
@@ -85,9 +99,12 @@ A `POST /api/events` request expects `multipart/form-data` with event fields, a 
 ```text
 app/
   api/events/       Event API routes
-  events/[slug]/    Event details route
+  events/           All events, create event, and event details routes
 components/         Reusable UI components
 database/           Mongoose event and booking models
-lib/                Database, server actions, and utilities
+lib/
+  data/             Server-side data fetching (MongoDB queries)
+  actions/          Server Actions (bookings)
 public/             Images and icons
+scripts/            Database seed script
 ```

@@ -18,7 +18,10 @@ const martianMono = Martian_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DevEvent",
+  title: {
+    default: "DevEvent",
+    template: "%s | DevEvent",
+  },
   description: "The Hub for every Dev event you must not miss",
 };
 
@@ -42,7 +45,6 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <div className="absolute inset-0 top-0 min-h-screen z-[-1]">
-          <Navbar />
           <LightRays
             raysOrigin="top-center"
             raysColor="#5dfeca"
@@ -58,10 +60,10 @@ export default function RootLayout({
             saturation={1}
           />
         </div>
+        <Navbar />
         <main>
           {children}
         </main>
-        
       </body>
     </html>
   );

@@ -131,7 +131,7 @@ EventSchema.pre('save', function (this: IEvent) {
 });
 
 // Helper function to generate URL-friendly slug
-function generateSlug(title: string): string {
+export function generateSlug(title: string): string {
   return title
     .toLowerCase()
     .trim()

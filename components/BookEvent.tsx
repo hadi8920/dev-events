@@ -1,39 +1,42 @@
 "use client";
-import { useState } from "react";
+import { useActionState, useEffect } from "react";
+import posthog from "posthog-js";
+import { createBooking, type BookingState } from "@/lib/actions/booking.actions";
 
-const BookEvent = () => {
-  const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+const initialState: BookingState = { success: false, message: "" };
 
-  const submitHandler = (e: React.FormEvent) => {
-    e.preventDefault();
+const BookEvent = ({ eventId, slug }: { eventId: string; slug: string }) => {
+  const [state, formAction, pending] = useActionState(createBooking, initialState);
 
-    setTimeout(() => {
-      setSubmitted(true)
-    }, 1000);
+  useEffect(() => {
+    if (state.success) {
+      posthog.capture("event_booked", { event_id: eventId, event_slug: slug });
+    }
+  }, [state.success, eventId, slug]);
 
-  };
   return (
     <div id="book-event">
-      {submitted ? (
-        <p className="text-sm">Thank you for signing up</p>
+      {state.success ? (
+        <p className="text-sm">{state.message}</p>
       ) : (
-        <form onSubmit={submitHandler}>
+        <form action={formAction}>
+          <input type="hidden" name="eventId" value={eventId} />
           <div>
-            <label htmlFor="email">email Address</label>
+            <label htmlFor="email">Email Address</label>
             <input
               type="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-              }}
+              name="email"
               id="email"
-              placeholder="Enter your Email"
+              placeholder="Enter your email"
+              required
             />
-            <button type="submit" className="button-submit">
-              Submit
-            </button>
           </div>
+
+          {state.message && <p className="form-error">{state.message}</p>}
+
+          <button type="submit" className="button-submit" disabled={pending}>
+            {pending ? "Booking..." : "Submit"}
+          </button>
         </form>
       )}
     </div>

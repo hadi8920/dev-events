@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import posthog from "posthog-js";
+import { formatDate, formatTime } from "@/lib/utils";
 
 interface Props {
   title: string;
@@ -30,12 +31,15 @@ const EventCard = ({ title, image ,slug , location , date , time }: Props) => {
         <p>{location}</p>
       </div>
 
-
       <div className ="datetime">
-        <Image src="/icons/calender.svg" alt="date" width={14} height={14} />
-        <p>{date}</p>
-        <Image src="/icons/clock.svg" alt="time" width={14} height={14} />
-        <p>{time}</p>
+        <div>
+          <Image src="/icons/calendar.svg" alt="date" width={14} height={14} />
+          <p>{formatDate(date)}</p>
+        </div>
+        <div>
+          <Image src="/icons/clock.svg" alt="time" width={14} height={14} />
+          <p>{formatTime(time)}</p>
+        </div>
       </div>
 
       <p className="title">{title}</p>

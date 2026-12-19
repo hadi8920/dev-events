@@ -4,17 +4,17 @@ import Image  from "next/image"
 const Navbar = () => {
   return (
     <header>
-      <nav>   
+      <nav>
         <Link href="/" className="logo">
           <Image src="/icons/logo.png" alt="logo" width={24} height={24} />
 
           <p>Dev Event</p>
-        </Link>    
+        </Link>
 
         <ul>
-            <Link href="/">Home</Link>
-            <Link href="/">Events</Link>
-            <Link href="/">Create Events</Link>
+          <li><Link href="/">Home</Link></li>
+          <li><Link href="/events">Events</Link></li>
+          <li><Link href="/events/create">Create Event</Link></li>
         </ul>
       </nav>
     </header>
